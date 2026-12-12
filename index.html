@@ -1,119 +1,139 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>PayLite – QR Pay Demo</title>
-<meta name="claude:search" content="A PhonePe-style UPI payment demo with two phones side by side. Each phone has a splash screen, a QR code, a live camera QR scanner, PIN entry, add money and a Done screen, and the receiving phone shows a payment received message. Similar to PhonePe or Google Pay.">
+<title>PayLite</title>
+<meta name="claude:search" content="PayLite is a PhonePe or Google Pay style wallet app. It has a splash screen, PIN setup, your own QR code, a live camera QR scanner, add money, and a payment success screen with a Done button. Payments are shared between different phones through a ledger, so the receiving phone shows a payment received message. Works on phone and desktop. Uses virtual money only.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <style>
-:root{--bg:#eef0f6;--tx:#1b1b2f;--card:#fff;--mut:#6b6b80;--pu:#5f259f;--ok:#1a9d54;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14141c;--tx:#f1f1f8;--card:#23232f;--mut:#a0a0b5}}
-:root[data-theme="dark"]{--bg:#14141c;--tx:#f1f1f8;--card:#23232f;--mut:#a0a0b5}
+:root{--bg:#e9ebf3;--tx:#1b1b2f;--card:#fff;--soft:#f1f1f8;--mut:#6b6b80;--pu:#5f259f;--ok:#1a9d54;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101017;--tx:#f1f1f8;--card:#1d1d28;--soft:#2a2a38;--mut:#a0a0b5}}
+:root[data-theme="dark"]{--bg:#101017;--tx:#f1f1f8;--card:#1d1d28;--soft:#2a2a38;--mut:#a0a0b5}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{margin:0;background:var(--bg);color:var(--tx)}
-h1{font-size:18px;text-align:center;margin:14px 8px 0}
-p.sub{text-align:center;color:var(--mut);font-size:13px;margin:4px 12px 0}
-.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:16px}
-.col{width:300px;max-width:100%}
-.lbl{text-align:center;font-weight:600;margin-bottom:8px;font-size:14px}
-.phone{position:relative;height:580px;border:8px solid #111;border-radius:34px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
-.scr{flex:1;display:flex;flex-direction:column;padding:16px;overflow-y:auto;position:relative}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx)}
+body{display:flex;justify-content:center;align-items:center;gap:32px;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.app{width:100%;height:100%;background:var(--card);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.side{display:none;max-width:280px;color:var(--mut);font-size:14px;line-height:1.5}
+.side h2{color:var(--tx);margin:0 0 8px}
+@media(min-width:760px){.app{width:392px;height:min(790px,94vh);border:8px solid #111;border-radius:38px}.side{display:block}}
+@media(min-width:760px) and (max-width:1000px){.side{display:none}}
+.scr{flex:1;display:flex;flex-direction:column;padding:18px;overflow-y:auto;min-height:0}
 .splash{background:var(--pu);color:#fff;align-items:center;justify-content:center;gap:10px}
-.logo{width:76px;height:76px;border-radius:20px;background:#fff;color:var(--pu);font-size:40px;font-weight:800;display:grid;place-items:center;animation:pop .8s ease}
+.logo{width:80px;height:80px;border-radius:22px;background:#fff;color:var(--pu);font-size:42px;font-weight:800;display:grid;place-items:center;animation:pop .8s}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-.top{background:var(--pu);color:#fff;margin:-16px -16px 12px;padding:18px 16px;border-radius:0 0 18px 18px}
-.top small{opacity:.8}.bal{font-size:26px;font-weight:700}
-.btn{border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;background:var(--pu);color:#fff;cursor:pointer;width:100%;margin-top:8px}
-.btn.alt{background:transparent;color:var(--pu);border:1.5px solid var(--pu)}
-.btn.ok{background:var(--ok)}
+.top{background:var(--pu);color:#fff;margin:-18px -18px 12px;padding:22px 18px 18px;border-radius:0 0 20px 20px}
+.top small{opacity:.85}.bal{font-size:30px;font-weight:700}
+.btn{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:600;background:var(--pu);color:#fff;cursor:pointer;width:100%;margin-top:8px}
+.btn.alt{background:transparent;color:var(--pu);border:1.5px solid var(--pu)}.btn.ok{background:var(--ok)}
+.row{display:flex;gap:8px}
 .qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:12px;margin:8px auto;width:fit-content}
-.row{display:flex;gap:8px}.row .btn{margin-top:4px}
 .mut{color:var(--mut);font-size:12px;text-align:center}
-.vid{width:100%;aspect-ratio:1;background:#000;border-radius:14px;object-fit:cover}
-.frame{position:relative}.frame:after{content:"";position:absolute;inset:18%;border:3px solid #3ddc84;border-radius:14px;animation:bl 1.2s infinite}
+.vid{width:100%;aspect-ratio:1;max-height:42vh;background:#000;border-radius:14px;object-fit:cover}
+.frame{position:relative}.frame:after{content:"";position:absolute;inset:18%;border:3px solid #3ddc84;border-radius:14px;animation:bl 1.2s infinite;pointer-events:none}
 @keyframes bl{50%{opacity:.3}}
-input.amt{font-size:34px;text-align:center;border:0;border-bottom:2px solid var(--pu);background:transparent;color:var(--tx);width:100%;outline:0;margin:10px 0}
-.dots{display:flex;gap:14px;justify-content:center;margin:14px 0}
+input{font-size:16px;border:1px solid var(--mut);border-radius:10px;padding:10px;background:transparent;color:var(--tx);width:100%;margin-top:6px}
+input.amt{font-size:36px;text-align:center;border:0;border-bottom:2px solid var(--pu);border-radius:0;margin:10px 0}
+.dots{display:flex;gap:14px;justify-content:center;margin:16px 0}
 .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pu)}.dots i.f{background:var(--pu)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}
-.pad button{padding:13px;font-size:20px;border:0;border-radius:10px;background:var(--bg);color:var(--tx);cursor:pointer}
+.pad button{padding:14px;font-size:20px;border:0;border-radius:10px;background:var(--soft);color:var(--tx);cursor:pointer}
 .chips{display:flex;gap:6px;justify-content:center}.chips button{border:1px solid var(--pu);background:none;color:var(--pu);border-radius:20px;padding:6px 12px;cursor:pointer}
-.tick{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;font-size:46px;display:grid;place-items:center;margin:20px auto 8px;animation:pop .5s}
-.toast{position:absolute;left:8px;right:8px;top:-90px;background:#222;color:#fff;border-radius:14px;padding:12px;transition:top .4s;z-index:9;font-size:14px}
-.toast.show{top:8px}
-.err{color:#d33;text-align:center;font-size:13px}
+.tick{width:88px;height:88px;border-radius:50%;background:var(--ok);color:#fff;font-size:48px;display:grid;place-items:center;margin:20px auto 8px;animation:pop .5s}
+.toast{position:absolute;left:10px;right:10px;top:-120px;background:#222;color:#fff;border-radius:14px;padding:12px;transition:top .4s;z-index:9;font-size:14px}
+.toast.show{top:10px}
+.err{color:#d33;text-align:center;font-size:13px;min-height:16px}
+.tx{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--soft);font-size:14px}
+.in{color:var(--ok)}
 </style></head><body>
-<h1>PayLite – QR Pay Demo</h1>
-<p class="sub">Two phones side by side. Pay from one, and the other gets the message. Your PIN is <b>1234</b>.</p>
-<div class="wrap" id="wrap"></div>
+<div class="side"><h2>PayLite</h2>Open this page on two phones (or phone + desktop), sign in, add money on one, then scan the other one's QR. The receiver gets a message instantly.<br><br>Virtual money only.</div>
+<div class="app"><div class="toast" id="toast"></div><div class="scr" id="scr"></div></div>
 <script>
-const ph={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'₹'+Number(n).toLocaleString('en-IN');
-class Phone{
-  constructor(id,name,bal,other){Object.assign(this,{id,name,bal,other,s:'splash',pin:'',amt:'',to:null,stream:null,hist:[]});
-    this.upi=id+'@paylite';
-    const c=document.createElement('div');c.className='col';
-    c.innerHTML=`<div class="lbl">${name}'s phone</div><div class="phone"><div class="toast"></div><div class="scr"></div></div>`;
-    document.getElementById('wrap').appendChild(c);
-    this.el=c.querySelector('.scr');this.tt=c.querySelector('.toast');
-    this.draw();setTimeout(()=>this.go('home'),2200);}
-  go(s){this.stop();this.s=s;this.pin='';this.draw();if(s==='scan')this.startCam();}
-  toast(t){this.tt.innerHTML=t;this.tt.classList.add('show');setTimeout(()=>this.tt.classList.remove('show'),4500);}
-  draw(){
-    const e=this.el,I=this.id,s=this.s;e.className='scr'+(s==='splash'?' splash':'');
-    const back=`<button class="btn alt" onclick="ph.${I}.go('home')">Cancel</button>`;
-    if(s==='splash')e.innerHTML=`<div class="logo">P</div><h2 style="margin:0">PayLite</h2><small>Secure UPI payments</small>`;
-    else if(s==='home'){e.innerHTML=`<div class="top"><small>Hi, ${this.name}</small><div class="bal">${fmt(this.bal)}</div><small>${this.upi}</small></div>
-      <div class="mut">Show this QR to receive money</div><div class="qr" id="q${I}"></div>
-      <div class="row"><button class="btn" onclick="ph.${I}.go('scan')">📷 Scan &amp; Pay</button><button class="btn alt" onclick="ph.${I}.go('add')">＋ Add money</button></div>
-      <div class="mut" style="margin-top:10px">${this.hist.slice(-3).reverse().join('<br>')}</div>`;
-      new QRCode(document.getElementById('q'+I),{text:`upi://pay?pa=${this.upi}&pn=${this.name}`,width:130,height:130});}
-    else if(s==='scan')e.innerHTML=`<h3 style="margin:0 0 8px">Scan QR code</h3><div class="frame"><video class="vid" playsinline muted></video></div>
-      <div class="err" id="e${I}"></div><div class="mut" style="margin:8px 0">Point the camera at the other phone's QR.</div>
-      <button class="btn alt" onclick="ph.${I}.found('upi://pay?pa=${this.other.upi}&pn=${this.other.name}')">Simulate scan of ${this.other.name}'s QR</button>${back}`;
-    else if(s==='amount')e.innerHTML=`<h3 style="margin:0">Paying ${this.to.name}</h3><div class="mut">${this.to.upi}</div>
-      <input class="amt" id="a${I}" type="number" inputmode="numeric" placeholder="₹0" value="${this.amt}">
-      <div class="chips">${[50,100,200].map(v=>`<button onclick="document.getElementById('a${I}').value=${v}">₹${v}</button>`).join('')}</div>
-      <div class="err" id="e${I}"></div><button class="btn" onclick="ph.${I}.setAmt()">Proceed to pay</button>${back}`;
-    else if(s==='pin'){e.innerHTML=`<h3 style="margin:0;text-align:center">Enter UPI PIN</h3><div class="mut">${this.add?'Adding '+fmt(this.add):'Paying '+fmt(this.amt)+' to '+this.to.name}</div>
-      <div class="dots">${[0,1,2,3].map(i=>`<i class="${i<this.pin.length?'f':''}"></i>`).join('')}</div><div class="err" id="e${I}"></div>
-      <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button onclick="ph.${I}.key('${k}')">${k}</button>`).join('')}</div>`;}
-    else if(s==='add')e.innerHTML=`<h3 style="margin:0">Add money</h3><div class="mut">Balance ${fmt(this.bal)}${this.need?' · need '+fmt(this.need)+' more':''}</div>
-      <input class="amt" id="a${I}" type="number" inputmode="numeric" placeholder="₹0" value="${this.need||''}">
-      <div class="chips">${[100,500,1000].map(v=>`<button onclick="document.getElementById('a${I}').value=${v}">₹${v}</button>`).join('')}</div>
-      <div class="err" id="e${I}"></div><button class="btn" onclick="ph.${I}.addGo()">Add from bank</button>${back}`;
-    else if(s==='done')e.innerHTML=`<div class="tick">✓</div><h2 style="text-align:center;margin:0">${this.msg}</h2><div class="mut" style="margin:6px 0">${this.sub}</div>
-      <div class="mut">New balance ${fmt(this.bal)}</div><button class="btn ok" style="margin-top:auto" onclick="ph.${I}.go('home')">Done</button>`;
-  }
-  async startCam(){const v=this.el.querySelector('video'),er=document.getElementById('e'+this.id);
-    try{this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=this.stream;await v.play();
-      const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
-      const tick=()=>{if(!this.stream)return;if(v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;x.drawImage(v,0,0);
-        const r=jsQR(x.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);if(r&&r.data.startsWith('upi://')){this.found(r.data);return;}}
-        requestAnimationFrame(tick)};tick();
-    }catch(_){if(er)er.textContent='Camera unavailable here – use the Simulate button.';}}
-  stop(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}}
-  found(d){const u=new URLSearchParams(d.split('?')[1]),pa=u.get('pa');
-    const t=Object.values(ph).find(p=>p.upi===pa&&p!==this);
-    if(!t){const er=document.getElementById('e'+this.id);if(er)er.textContent='Not a valid PayLite QR.';return;}
-    this.to=t;this.amt='';this.add=0;this.go('amount');}
-  setAmt(){const v=+document.getElementById('a'+this.id).value;if(!(v>0)){document.getElementById('e'+this.id).textContent='Enter an amount';return;}
-    this.amt=v;this.add=0;this.need=0;this.go('pin');}
-  key(k){if(k==='⌫')this.pin=this.pin.slice(0,-1);else if(k==='✓'){return this.check();}else if(this.pin.length<4)this.pin+=k;
-    this.draw();if(this.pin.length===4)setTimeout(()=>this.check(),150);}
-  check(){if(this.pin.length<4)return;
-    if(this.pin!=='1234'){this.pin='';this.draw();document.getElementById('e'+this.id).textContent='Wrong PIN. Try 1234';return;}
-    if(this.add){this.bal+=this.add;this.add=0;this.draw0();return;}
-    if(this.bal<this.amt){this.need=this.amt-this.bal;this.go('add');return;}
-    this.pay();}
-  draw0(){ if(this.to&&this.amt&&this.bal>=this.amt)this.pay();else this.finish('Money added','Added to your wallet');}
-  addGo(){const v=+document.getElementById('a'+this.id).value;if(!(v>0)){document.getElementById('e'+this.id).textContent='Enter an amount';return;}
-    this.add=v;this.go('pin');}
-  finish(m,s){this.msg=m;this.sub=s;this.need=0;this.s='done';this.draw();}
-  pay(){this.bal-=this.amt;this.hist.push(`Paid ${fmt(this.amt)} to ${this.to.name}`);
-    const t=this.to;t.bal+=this.amt;t.hist.push(`Received ${fmt(this.amt)} from ${this.name}`);
-    t.toast(`<b>💰 ${fmt(this.amt)} received</b><br>from ${this.name} (${this.upi})`);if(t.s==='home')t.draw();
-    const a=this.amt;this.finish('Payment successful',`${fmt(a)} sent to ${t.name}`);this.amt='';this.to=null;}
+const S={s:'splash',pin:'',mode:'',amt:0,need:0,to:null,tx:[],me:{id:'guest',name:'You'},names:{},stream:null,live:false,msg:'',sub:''};
+let PIN='',first=true,seen=new Set(),usr=null;
+try{PIN=localStorage.getItem('pl_pin')||''}catch(_){}
+const bal=()=>S.tx.reduce((b,t)=>b+(t.to===S.me.id?t.amt:0)-(t.from===S.me.id?t.amt:0),0);
+const nm=id=>id==='bank'?'Bank':id===S.me.id?'You':(S.names[id]||'User '+id.slice(0,5));
+function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),5000)}
+async function resolve(ids){ids=ids.filter(i=>i!=='bank'&&!S.names[i]);if(!ids.length||!usr)return;
+  try{const p=await usr.profiles(ids);ids.forEach(i=>{if(p[i]&&p[i].name)S.names[i]=p[i].name});}catch(_){}}
+/* ---- ledger: shared (db) or local fallback ---- */
+let L;
+function localLedger(){const a=[];S.names['demo-friend']='Demo Friend';
+  L={add:async d=>{a.push({id:'l'+a.length,...d,ts:Date.now()});S.tx=a.slice();render0();}};}
+async function realLedger(db){const col=db.collection('txns'),me=S.me.id;let A=[],B=[],ok=0;
+  const emit=async()=>{if(ok<3)return;const m=new Map();[...A,...B].forEach(t=>m.set(t.id,t));
+    S.tx=[...m.values()].sort((x,y)=>y.ts-x.ts);
+    await resolve([...new Set(S.tx.flatMap(t=>[t.from,t.to]))]);
+    S.tx.forEach(t=>{if(!seen.has(t.id)){seen.add(t.id);if(!first&&t.to===me&&t.from!=='bank')toast(`<b>💰 ${fmt(t.amt)} received</b><br>from ${esc(nm(t.from))}`)}});
+    first=false;render0();};
+  const map=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  col.where('to','==',me).onSnapshot(s=>{A=map(s);ok|=1;emit()});
+  col.where('from','==',me).onSnapshot(s=>{B=map(s);ok|=2;emit()});
+  L={add:async d=>{await col.add({...d,ts:Date.now()})}};S.live=true;}
+function render0(){if(['home','done'].includes(S.s))draw()}
+/* ---- ui ---- */
+function go(s){stopCam();S.s=s;S.pin='';draw();if(s==='scan')startCam();}
+function draw(){const e=$('scr'),s=S.s;e.className='scr'+(s==='splash'?' splash':'');
+  const back=`<button class="btn alt" onclick="go('home')">Cancel</button>`;
+  if(s==='splash')e.innerHTML=`<div class="logo">P</div><h2 style="margin:0">PayLite</h2><small>Secure payments</small>`;
+  else if(s==='home'){e.innerHTML=`<div class="top"><small>Hi, ${esc(S.me.name)} ${S.live?'· 🟢 live':'· demo mode'}</small><div class="bal">${fmt(bal())}</div></div>
+    <div class="mut">Show this QR to receive money</div><div class="qr" id="qr"></div><div class="mut" style="margin-bottom:6px">ID: ${esc(S.me.id.slice(0,12))}</div>
+    <div class="row"><button class="btn" onclick="go('scan')">📷 Scan &amp; Pay</button><button class="btn alt" onclick="S.need=0;go('add')">＋ Add money</button></div>
+    <div style="margin-top:12px">${S.tx.slice(0,6).map(t=>{const inn=t.to===S.me.id;return`<div class="tx"><span>${inn?'Received from '+esc(nm(t.from)):'Paid to '+esc(nm(t.to))}</span><b class="${inn?'in':''}">${inn?'+':'−'}${fmt(t.amt)}</b></div>`}).join('')||'<div class="mut">No transactions yet. Add money to start.</div>'}</div>`;
+    new QRCode($('qr'),{text:`upi://pay?pa=${S.me.id}&pn=${encodeURIComponent(S.me.name)}`,width:128,height:128});}
+  else if(s==='scan')e.innerHTML=`<h3 style="margin:0 0 8px">Scan QR code</h3><div class="frame"><video class="vid" id="vid" playsinline muted></video></div><div class="err" id="err"></div>
+    <input id="manual" placeholder="or paste UPI ID here"><button class="btn alt" onclick="found(manual.value)">Pay to this ID</button>
+    ${S.live?'':`<button class="btn alt" onclick="found('demo-friend')">Simulate scan of Demo Friend</button>`}${back}`;
+  else if(s==='amount')e.innerHTML=`<h3 style="margin:0">Paying ${esc(nm(S.to))}</h3><div class="mut">Balance ${fmt(bal())}</div>
+    <input class="amt" id="amt" type="number" inputmode="numeric" placeholder="₹0"><div class="chips">${[50,100,500].map(v=>`<button onclick="amt.value=${v}">₹${v}</button>`).join('')}</div>
+    <div class="err" id="err"></div><button class="btn" onclick="setAmt()">Proceed to pay</button>${back}`;
+  else if(s==='add')e.innerHTML=`<h3 style="margin:0">Add money</h3><div class="mut">${S.need?'You need '+fmt(S.need)+' more to complete the payment':'Add from your bank (virtual)'}</div>
+    <input class="amt" id="amt" type="number" inputmode="numeric" placeholder="₹0" value="${S.need||''}"><div class="chips">${[100,500,1000].map(v=>`<button onclick="amt.value=${v}">₹${v}</button>`).join('')}</div>
+    <div class="err" id="err"></div><button class="btn" onclick="addGo()">Add money</button>${back}`;
+  else if(s==='pin'){const t={set:'Create a 4-digit PIN',confirm:'Confirm your PIN',pay:'Enter PIN to pay '+fmt(S.amt),add:'Enter PIN to add '+fmt(S.amt)}[S.mode];
+    e.innerHTML=`<h3 style="margin:0;text-align:center">${t}</h3><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'f':''}"></i>`).join('')}</div><div class="err" id="err">${S.msg||''}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button onclick="key('${k}')">${k}</button>`).join('')}</div>`;S.msg='';}
+  else if(s==='done')e.innerHTML=`<div class="tick">✓</div><h2 style="text-align:center;margin:0">${esc(S.msg)}</h2><div class="mut" style="margin:6px 0">${esc(S.sub)}</div><div class="mut">Balance ${fmt(bal())}</div><button class="btn ok" style="margin-top:auto" onclick="go('home')">Done</button>`;
 }
-ph.a=new Phone('rahul','Rahul',500,{});ph.b=new Phone('priya','Priya',1000,ph.a);ph.a.other=ph.b;
+function err(t){const x=$('err');if(x)x.textContent=t}
+function key(k){if(k==='⌫')S.pin=S.pin.slice(0,-1);else if(k!=='✓'&&S.pin.length<4)S.pin+=k;draw();if(S.pin.length===4)setTimeout(pinDone,150)}
+async function pinDone(){const p=S.pin;
+  if(S.mode==='set'){S.first=p;S.mode='confirm';S.pin='';return draw()}
+  if(S.mode==='confirm'){if(p!==S.first){S.mode='set';S.pin='';S.msg='PINs did not match';return draw()}
+    PIN=p;try{localStorage.setItem('pl_pin',p)}catch(_){}return go('home')}
+  if(p!==PIN){S.pin='';S.msg='Wrong PIN';return draw()}
+  try{if(S.mode==='add'){await L.add({from:'bank',to:S.me.id,amt:S.amt});
+      if(S.to&&S.need){S.need=0;return doPay()}S.msg='Money added';S.sub=fmt(S.amt)+' added to your wallet';return fin()}
+    doPay()}catch(_){S.pin='';S.msg='Failed, try again';draw()}}
+async function doPay(){await L.add({from:S.me.id,to:S.to,amt:S.amt});S.msg='Payment successful';S.sub=fmt(S.amt)+' sent to '+nm(S.to);S.to=null;fin()}
+function fin(){S.s='done';S.pin='';draw()}
+function setAmt(){const v=Math.floor(+$('amt').value);if(!(v>0&&v<=100000))return err('Enter an amount up to ₹1,00,000');
+  S.amt=v;if(bal()<v){S.need=v-bal();S.mode='';return go('add')}S.mode='pay';go('pin')}
+function addGo(){const v=Math.floor(+$('amt').value);if(!(v>0&&v<=100000))return err('Enter an amount up to ₹1,00,000');S.amt=v;S.mode='add';go('pin')}
+async function found(d){d=String(d||'').trim();let id=d;
+  if(d.startsWith('upi://')){try{id=new URLSearchParams(d.split('?')[1]).get('pa')}catch(_){id=''}}
+  if(!/^[\w-]{3,64}$/.test(id))return err('Not a valid PayLite QR');
+  if(id===S.me.id)return err("That's your own QR");
+  stopCam();S.to=id;await resolve([id]);S.need=0;go('amount');}
+async function startCam(){const v=$('vid');
+  try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=S.stream;await v.play();
+    const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+    const tick=()=>{if(!S.stream)return;if(v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;x.drawImage(v,0,0);
+      const r=jsQR(x.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);if(r&&r.data.startsWith('upi://'))return found(r.data)}
+      requestAnimationFrame(tick)};tick();
+  }catch(_){err('Camera unavailable. Paste an ID below.')}}
+function stopCam(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}}
+/* ---- boot ---- */
+draw();
+(async()=>{
+  const timer=new Promise(r=>setTimeout(r,2200));
+  try{const c=window.claude;usr=c?await c.use('user'):null;const db=c?await c.use('db'):null;
+    if(usr&&db){const m=await usr.me();if(m&&m.id){S.me={id:m.id,name:m.name||'You'};await realLedger(db)}}}catch(_){}
+  if(!S.live)localLedger();
+  await timer;
+  if(PIN)go('home');else{S.mode='set';go('pin')}
+})();
 </script></body></html>
