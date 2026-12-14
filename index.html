@@ -24,7 +24,7 @@ body{padding:env(safe-area-inset-top,0) 0 0}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .top{background:linear-gradient(135deg,#7a3bc4,#5f259f);color:#fff;margin:0 0 12px;padding:22px 20px;border-radius:26px}
 .top small{opacity:.85}.bal{font-size:30px;font-weight:700}
-.btn{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:600;background:var(--pu);color:#fff;cursor:default;width:100%;margin-top:8px}
+.btn{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:600;background:var(--pu);color:#fff;cursor:pointer;width:100%;margin-top:8px}
 .btn.alt{background:transparent;color:var(--pu);border:1.5px solid var(--pu)}.btn.ok{background:var(--ok)}
 .row{display:flex;gap:8px}
 .qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:12px;margin:8px auto;width:fit-content}
@@ -37,8 +37,8 @@ input.amt{font-size:36px;text-align:center;border:0;border-bottom:2px solid var(
 .dots{display:flex;gap:14px;justify-content:center;margin:16px 0}
 .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pu)}.dots i.f{background:var(--pu)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}
-.pad button{padding:14px;font-size:20px;border:0;border-radius:10px;background:var(--soft);color:var(--tx);cursor:default}
-.chips{display:flex;gap:6px;justify-content:center}.chips button{border:1px solid var(--pu);background:none;color:var(--pu);border-radius:20px;padding:6px 12px;cursor:default}
+.pad button{padding:14px;font-size:20px;border:0;border-radius:10px;background:var(--soft);color:var(--tx);cursor:pointer}
+.chips{display:flex;gap:6px;justify-content:center}.chips button{border:1px solid var(--pu);background:none;color:var(--pu);border-radius:20px;padding:6px 12px;cursor:pointer}
 .tick{width:88px;height:88px;border-radius:50%;background:var(--ok);color:#fff;font-size:48px;display:grid;place-items:center;margin:20px auto 8px;animation:pop .5s}
 .toast{position:absolute;left:50%;transform:translateX(-50%);width:min(92%,420px);top:-120px;background:#222;color:#fff;border-radius:18px;padding:12px 14px;transition:top .4s;z-index:9;font-size:14px}
 .toast.show{top:10px}
@@ -49,7 +49,7 @@ input.amt{font-size:36px;text-align:center;border:0;border-bottom:2px solid var(
 .btn{border-radius:14px;padding:15px;font-size:17px;font-weight:600}
 .pad button{font-size:26px;font-weight:400;border-radius:14px}
 #tabs{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(92%,400px);padding:6px;gap:2px;border-radius:36px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glassb);box-shadow:0 8px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);z-index:5}
-#tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:30px;cursor:default;transition:background .25s,color .25s}#tabs button svg{width:24px;height:24px}
+#tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:30px;cursor:pointer;transition:background .25s,color .25s}#tabs button svg{width:24px;height:24px}
 #tabs .on{color:var(--pu);background:var(--glassa)}
 .bar{height:8px;border-radius:4px;background:var(--soft)}.bar i{display:block;height:100%;border-radius:4px;background:var(--pu)}
 .rc{background:var(--soft);border-radius:14px;padding:12px;font-size:13px;display:grid;gap:6px;margin:12px 0}
@@ -70,9 +70,9 @@ svg.i{width:1.15em;height:1.15em;vertical-align:-.2em}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c759;margin-right:4px}
 .ov{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-weight:600}.ov.on{display:flex}
 .sp{width:38px;height:38px;border:4px solid var(--glassa);border-top-color:var(--pu);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:8px 12px;font-size:14px;margin:4px 6px 0 0;cursor:default}.pill i.dot{margin:0;background:#c7c7cc}.pill i.dot.on{background:#34c759}
-.bell{position:relative;float:right;margin-left:14px;cursor:default}.bell b{position:absolute;top:-7px;right:-9px;background:#ff3b30;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
-.ic{cursor:default;display:inline-flex;padding:5px;border-radius:50%;background:var(--soft);color:var(--pu);vertical-align:middle}.ic svg{width:16px;height:16px}.top svg{width:18px;height:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:8px 12px;font-size:14px;margin:4px 6px 0 0;cursor:pointer}.pill i.dot{margin:0;background:#c7c7cc}.pill i.dot.on{background:#34c759}
+.bell{position:relative;float:right;margin-left:14px;cursor:pointer}.bell b{position:absolute;top:-7px;right:-9px;background:#ff3b30;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.ic{cursor:pointer;display:inline-flex;padding:5px;border-radius:50%;background:var(--soft);color:var(--pu);vertical-align:middle}.ic svg{width:16px;height:16px}.top svg{width:18px;height:18px}
 </style></head><body>
 
 <div class="app" id="app"><div class="toast" id="toast"></div><div class="ov" id="ov"><div class="sp"></div><div id="ovt"></div></div><div class="scr" id="scr"></div><nav id="tabs"></nav></div>
@@ -83,8 +83,9 @@ const fmt=n=>'₹'+Number(n).toLocaleString('en-IN');
 const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',chart:'<path d="M5 20v-7M12 20V5M19 20v-11"/>',store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9"/><path d="M5 12v8h14v-8"/>',split:'<path d="M5 12h14"/><circle cx="12" cy="6" r="1.5"/><circle cx="12" cy="18" r="1.5"/>',scan:'<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M4 12h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',sound:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',back:'<path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9l4 6M17 9l-4 6"/>',down:'<path d="M12 4v13M6 12l6 6 6-6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>'};
 Object.assign(IC,{bell:'<path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21a2 2 0 004 0"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/>'});
 const I=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
-function short(u){let h=5381;for(const c of u)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).toUpperCase().padStart(6,'0')}
-const S={s:'splash',pin:'',mode:'',amt:0,need:0,to:null,tx:[],me:{id:'guest',name:'You'},names:{},stream:null,live:false,msg:'',sub:''};
+function gid(){const r=()=>Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X');try{let g=localStorage.getItem('pl_id');if(!g){g=r();localStorage.setItem('pl_id',g)}return g}catch(_){return r()}}
+function short(u){u=String(u);let h=5381;for(const c of u)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36).toUpperCase().padStart(6,'0')}
+const S={s:'splash',pin:'',mode:'',amt:0,need:0,to:null,tx:[],me:{id:gid(),name:'You'},names:{},stream:null,live:false,msg:'',sub:''};
 let PIN='',first=true,seen=new Set(),usr=null;
 try{PIN=localStorage.getItem('pl_pin')||''}catch(_){}
 const bal=()=>S.tx.reduce((b,t)=>b+(t.to===S.me.id?t.amt:0)-(t.from===S.me.id?t.amt:0),0);
@@ -146,7 +147,7 @@ function draw(){const e=$('scr'),s=S.s;e.className='scr'+(s==='splash'?' splash'
   $('tabs').innerHTML=T.map(x=>`<button class="${x[0]===s?'on':''}" onclick="go('${x[0]}')">${I(x[1])}${t(x[2])}</button>`).join('');
   const back=`<button class="btn alt" onclick="go('home')">${t('Cancel')}</button>`;
   if(s==='splash')e.innerHTML=`<div class="logo">P</div><h2 style="margin:0">PayLite</h2><small>Secure payments</small>`;
-  else if(s==='home'){e.innerHTML=`<div class="top"><small>Hi, ${esc(S.me.name)} <span onclick="go('name')" style="cursor:default">${I('edit')}</span></small><span onclick="lang()" style="float:right;cursor:default;font-size:13px;margin-left:14px">${S.hi?'EN':'हिं'}</span><span class="bell" onclick="S.unread=0;askPerm();go('notes')">${I('bell')}${S.unread?'<b>'+S.unread+'</b>':''}</span><div class="bal">${fmt(bal())}</div><small>${S.live?'<i class="dot"></i>'+(S.links.length?'Connected · '+S.links.length:'Ready to connect'):'Demo mode'}</small></div>
+  else if(s==='home'){e.innerHTML=`<div class="top"><small>Hi, ${esc(S.me.name)} <span onclick="go('name')" style="cursor:pointer">${I('edit')}</span></small><span onclick="lang()" style="float:right;cursor:pointer;font-size:13px;margin-left:14px">${S.hi?'EN':'हिं'}</span><span class="bell" onclick="S.unread=0;askPerm();go('notes')">${I('bell')}${S.unread?'<b>'+S.unread+'</b>':''}</span><div class="bal">${fmt(bal())}</div><small>${S.live?'<i class="dot"></i>'+(S.links.length?'Connected · '+S.links.length:'Ready to connect'):'Demo mode · sign in to connect'}</small></div>
     <div class="mut">Show this QR to receive money</div><div class="qr" id="qr"></div><div class="mut" style="margin-bottom:6px">ID: <b>${esc(S.me.id)}</b> <span class="ic" onclick="copyId()">${I('copy')}</span> <span class="ic" onclick="shareId()">${I('share')}</span></div>
     <div>${S.links.map(l=>`<span class="pill" onclick="payTo('${esc(l.id)}')"><i class="dot ${online(l.id)?'on':''}"></i>${esc(nm(l.id))}<b onclick="event.stopPropagation();unlink('${esc(l.id)}')" style="opacity:.5">×</b></span>`).join('')}${'Notification' in window&&Notification.permission==='default'?`<span class="pill" onclick="askPerm()">${I('bell')}Enable alerts</span>`:''}</div>
     <div class="row"><button class="btn" onclick="go('scan')">${I('scan')}${t('Scan & Pay')}</button><button class="btn alt" onclick="S.need=0;go('add')">${I('plus')}${t('Add money')}</button></div>
