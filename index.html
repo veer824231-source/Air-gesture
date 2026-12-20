@@ -178,6 +178,18 @@ input[type=range]{width:100%;accent-color:#fff;margin:0}
 .home-loading{height:138px;border-radius:18px;background:linear-gradient(100deg,var(--gl),color-mix(in srgb,var(--glb) 75%,transparent),var(--gl));background-size:200% 100%;animation:homeShimmer 1.4s infinite}@keyframes homeShimmer{to{background-position:-200% 0}}
 .home-track{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:default;min-width:0}.home-track img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none}.home-track .meta{min-width:0;flex:1}.home-track .t,.home-track .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-track .play-small{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gl);color:var(--ac);flex:none}.home-track .play-small svg{width:19px;height:19px}
 
+/* v2 additions */
+.hi{margin:-4px 0 4px;color:var(--tx2);font-size:15px}
+.act{display:flex;gap:10px;margin:4px 0 10px}
+.act button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:var(--gl);color:var(--ac);font-weight:600;font-size:16px;border:1.25px solid var(--glb);backdrop-filter:blur(28px) saturate(215%);-webkit-backdrop-filter:blur(28px) saturate(215%)}
+.act svg{width:20px;height:20px}
+.chips{display:flex;gap:8px;margin:0 -20px 6px;padding:2px 20px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--tx2);background:var(--gl);border:1.25px solid var(--glb)}
+.chips button[aria-pressed="true"]{background:var(--ac);color:#fff;border-color:transparent}
+.burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.burst svg{width:110px;height:110px;color:#fff;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35));animation:burst .8s var(--spring) forwards}
+@keyframes burst{from{opacity:1;transform:scale(.3)}60%{opacity:1;transform:scale(1.1)}to{opacity:0;transform:scale(1.3)}}
 </style>
 </head>
 <body>
@@ -340,9 +352,16 @@ $('#folderFile').onchange=e=>{
 const bgOf=s=>s.art?`url('${String(s.art).replace(/'/g,'%27')}') center/cover`:grad(s.title);
 const cover=(s,cls='')=>`<div class="cover ${cls}" style="background:${bgOf(s)}">${s.art?'':esc(s.title[0]||'♪')}</div>`;
 const recents=()=>lib.slice(-6).reverse();
+let sortBy='added';
+const byT=(a,b)=>a.title.localeCompare(b.title);
+const SORTS={added:['Newest',l=>l.slice().reverse()],az:['A–Z',l=>l.slice().sort(byT)],artist:['Artist',l=>l.slice().sort((a,b)=>a.artist.localeCompare(b.artist)||byT(a,b))],plays:['Most played',l=>l.slice().sort((a,b)=>(b.plays||0)-(a.plays||0))]};
+const sortLib=l=>SORTS[sortBy][1](l);
+const topMix=()=>lib.filter(s=>s.plays>0).sort((a,b)=>b.plays-a.plays).slice(0,25);
+const greet=()=>{const h=new Date().getHours();return h<5?'Still up?':h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
+const tools=chips=>`<div class="act"><button data-list="play">${I.play}Play</button><button data-list="shuf">${I.shuf}Shuffle</button></div>`+(chips?`<div class="chips">${Object.entries(SORTS).map(([k,v])=>`<button data-sort="${k}" aria-pressed="${sortBy===k}">${v[0]}</button>`).join('')}</div>`:'');
 function current(){
   switch(nav.v){
-    case'songs':return lib;
+    case'songs':return sortLib(lib);
     case'favs':return lib.filter(s=>s.fav);
     case'artist':return lib.filter(s=>s.artist===nav.arg);
     case'search':{const q=query.toLowerCase();return q?lib.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q)):[]}
@@ -371,7 +390,7 @@ function render(){
   const backTarget=n.v==='artist'?'artists':'lib';
   let h=`<header class="hd">${back?`<button class="rb back" data-go="${backTarget}" aria-label="Back">${I.back}</button>`:''}<h1>${esc(titles[n.v])}</h1>${n.v==='lib'?`<button class="rb" id="plus" aria-label="Add music">${I.plus}</button>`:''}</header>`;
   if(n.v==='lib'){
-    h+=banner();
+    h+=`<p class="hi">${greet()}${lib.length?'. '+lib.length+(lib.length>1?' songs':' song')+' on this device':''}</p>`;h+=banner();
     h+=homeMusicShell();
     if(!lib.length)h+=`<div class="empty">Your library is empty.<br>Add songs from your device to start listening.<br><button id="add2">Add music</button></div>`;
     else{
@@ -380,9 +399,9 @@ function render(){
           <button class="mrow" data-go="artists">${I.mic}<span>Artists</span>${I.chev}</button>
           <button class="mrow" data-go="songs">${I.note}<span>Songs</span>${I.chev}</button>`;
     }
-  }else if(n.v==='songs')h+=rows(lib,'No songs yet. Add music from the Library tab.');
-  else if(n.v==='favs')h+=rows(current(),'No favorites yet. Tap the heart on a song to add it.');
-  else if(n.v==='artist')h+=rows(current(),'');
+  }else if(n.v==='songs')h+=(lib.length?tools(true):'')+rows(current(),'No songs yet. Add music from the Library tab.');
+  else if(n.v==='favs')h+=(current().length?tools(false):'')+rows(current(),'No favorites yet. Tap the heart on a song to add it.');
+  else if(n.v==='artist')h+=tools(false)+rows(current(),'');
   else if(n.v==='artists'){
     const m={};lib.forEach(s=>(m[s.artist]=m[s.artist]||[]).push(s));
     const names=Object.keys(m).sort();
@@ -417,6 +436,8 @@ const go=(v,arg,fromPop=false)=>{
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
 $('#sb').onclick=()=>go('search');
 $('#page').onclick=e=>{
+  const so=e.target.closest('[data-sort]');if(so){sortBy=so.dataset.sort;render();return}
+  const pl=e.target.closest('[data-list]');if(pl){const l=current();if(!l.length)return;if(pl.dataset.list==='shuf'){shuffle=true;$('#shuf').setAttribute('aria-pressed',true);playList(l,Math.floor(Math.random()*l.length))}else playList(l,0);return}
   const hp=e.target.closest('[data-home-play]');if(hp){playHomeTrack(+hp.dataset.homePlay);return}
   const oi=e.target.closest('[data-oid]');if(oi){queue=online.slice();idx=+oi.dataset.oid;load();return}
   const sl=e.target.closest('[data-act]');if(sl){act(sl.dataset.act);return}
@@ -433,7 +454,7 @@ $('#bHeart').onclick=()=>{const s=queue[idx];if(s)toggleFav(s.id)};
 /* playback */
 function load(){
   const s=queue[idx];if(!s)return;
-  if(!s.online){lastId=s.id;try{localStorage.setItem('tb_last',s.id)}catch(e){}}
+  if(!s.online){lastId=s.id;try{localStorage.setItem('tb_last',s.id)}catch(e){}s.plays=(s.plays||0)+1;save(s)}
   playEngine(s);
   $('#mini').classList.add('show');
   document.body.classList.add('has-mini');
@@ -507,6 +528,11 @@ $('#close').onclick=()=>openFull(false);
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#full').classList.contains('open'))openFull(false);
   if(e.code==='Space'&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();toggle()}
+  if(queue[idx]&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    const k=e.key.toLowerCase();
+    if(k==='arrowright')seekBy(10);else if(k==='arrowleft')seekBy(-10);
+    else if(k==='n')step(1);else if(k==='p')step(-1);else if(k==='l')toggleFav(queue[idx].id);
+  }
 });
 
 /* keep Android/browser Back button inside the app */
@@ -564,10 +590,11 @@ if('mediaSession' in navigator){
   const m=navigator.mediaSession;
   m.setActionHandler('play',()=>audio.play());m.setActionHandler('pause',()=>audio.pause());
   m.setActionHandler('nexttrack',()=>step(1));m.setActionHandler('previoustrack',()=>step(-1));
+  try{m.setActionHandler('seekbackward',()=>seekBy(-10));m.setActionHandler('seekforward',()=>seekBy(10))}catch(x){}
 }
 /* saved library (IndexedDB) */
 const DB=new Promise(res=>{try{const r=indexedDB.open('tunebox',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
-async function save(s){const d=await DB;if(!d)return;try{d.transaction('songs','readwrite').objectStore('songs').put({id:s.id,blob:s.blob,title:s.title,artist:s.artist,dur:s.dur,fav:s.fav})}catch(e){}}
+async function save(s){const d=await DB;if(!d)return;try{d.transaction('songs','readwrite').objectStore('songs').put({id:s.id,blob:s.blob,title:s.title,artist:s.artist,dur:s.dur,fav:s.fav,plays:s.plays||0})}catch(e){}}
 async function dbDel(id){const d=await DB;if(!d)return;try{d.transaction('songs','readwrite').objectStore('songs').delete(id)}catch(e){}}
 async function dbAll(){const d=await DB;if(!d)return[];return new Promise(r=>{try{const q=d.transaction('songs').objectStore('songs').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])}catch(e){r([])}})}
 
@@ -592,6 +619,7 @@ async function loadRecentOnline(){
  homeFallbackBusy=false;if(nav.v!=='lib'||lib.length)return;
  homeOnline=found.slice(0,15);paintHomeMusic();
 }
+const artCss=s=>s.art?`url('${String(s.art).replace(/'/g,'%27')}')`:grad(s.title);
 function paintHomeMusic(){
  if(nav.v!=='lib'||!$('#homeFeatured'))return;
  const tracks=homeTracks,hero=tracks[0]||homeOnline[0],heroEl=$('#homeHero');
@@ -599,10 +627,10 @@ function paintHomeMusic(){
  const source=$('#homeSource');if(source)source.textContent=tracks.length?'Your device music':isOnline?'Recent YouTube results':'Device + online discovery';
  const listTitle=$('#homeListTitle');if(listTitle)listTitle.textContent=tracks.length?'Your collection':'Recent on YouTube';
  const meta=$('#homeListMeta');if(meta)meta.textContent=tracks.length?'On this device':'Latest music search';
- if(heroEl){if(hero)heroEl.outerHTML=`<div class="feature-hero" id="homeHero" style="--hero-art:${grad(hero.title)}"><div class="feature-copy"><small>${isOnline?'Recent YouTube music':'Ready to play · From your device'}</small><b>${esc(hero.title)}</b><span>${esc(hero.artist)} · ${isOnline?'YouTube':'Full track'}</span></div><button class="feature-play" data-home-play="0" aria-label="Play featured song">${I.play}</button></div>`;else heroEl.outerHTML='<div id="homeHero" class="empty">No local music found yet. Choose a music folder to scan your MP3 files, or connect to the internet for recent YouTube music.</div>'}
+ if(heroEl){if(hero)heroEl.outerHTML=`<div class="feature-hero" id="homeHero" style="--hero-art:${artCss(hero)}"><div class="feature-copy"><small>${isOnline?'Recent YouTube music':'Ready to play · From your device'}</small><b>${esc(hero.title)}</b><span>${esc(hero.artist)} · ${isOnline?'YouTube':'Full track'}</span></div><button class="feature-play" data-home-play="0" aria-label="Play featured song">${I.play}</button></div>`;else heroEl.outerHTML='<div id="homeHero" class="empty">No local music found yet. Choose a music folder to scan your MP3 files, or connect to the internet for recent YouTube music.</div>'}
  const shown=tracks.length?tracks:homeOnline;
- const cards=$('#homePopular');if(cards)cards.innerHTML=shown.slice(1,7).map((s,i)=>`<div class="feature-card" data-home-play="${i+1}" tabindex="0" role="button"><div class="feature-card-art" style="background:${grad(s.title)};display:grid;place-items:center;color:white;font-size:28px;font-weight:700">${esc((s.title||'M').slice(0,1).toUpperCase())}</div><div class="feature-card-title">${esc(s.title)}</div><div class="feature-card-artist">${esc(s.artist)}</div></div>`).join('')||'<div class="a">No more songs to show yet.</div>';
- const list=$('#homeTracks');if(list)list.innerHTML=shown.map((s,i)=>`<div class="home-track" data-home-play="${i}" tabindex="0" role="button"><div style="width:52px;height:52px;border-radius:9px;display:grid;place-items:center;flex:none;background:${grad(s.title)};color:white;font-size:20px;font-weight:700">${esc((s.title||'M').slice(0,1).toUpperCase())}</div><div class="meta"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)} · ${tracks.length?'Full track':'YouTube'}</div></div><span class="play-small">${I.play}</span></div>`).join('')||'<div class="empty">Scanning is permission-based: choose a folder above to let the browser find your audio files.</div>';
+ const cards=$('#homePopular');if(cards)cards.innerHTML=shown.slice(1,7).map((s,i)=>`<div class="feature-card" data-home-play="${i+1}" tabindex="0" role="button"><div class="feature-card-art" style="background:${bgOf(s)};display:grid;place-items:center;color:white;font-size:28px;font-weight:700">${s.art?'':esc((s.title||'M').slice(0,1).toUpperCase())}</div><div class="feature-card-title">${esc(s.title)}</div><div class="feature-card-artist">${esc(s.artist)}</div></div>`).join('')||'<div class="a">No more songs to show yet.</div>';
+ const list=$('#homeTracks');if(list)list.innerHTML=shown.map((s,i)=>`<div class="home-track" data-home-play="${i}" tabindex="0" role="button"><div style="width:52px;height:52px;border-radius:9px;display:grid;place-items:center;flex:none;background:${bgOf(s)};color:white;font-size:20px;font-weight:700">${s.art?'':esc((s.title||'M').slice(0,1).toUpperCase())}</div><div class="meta"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)} · ${tracks.length?'Full track':'YouTube'}</div></div><span class="play-small">${I.play}</span></div>`).join('')||'<div class="empty">Scanning is permission-based: choose a folder above to let the browser find your audio files.</div>';
 }
 function playHomeTrack(i){const source=homeTracks.length?homeTracks:homeOnline;const s=source[i];if(!s)return;if(homeTracks.length){queue=homeTracks.slice();idx=i}else{queue=homeOnline.slice();idx=i}load()}
 
@@ -614,6 +642,7 @@ function banner(){
   else if(last)S.push(['last','Jump back in',last.title,'Play',grad(last.title)]);
   if(lib.length>1)S.push(['shuf','Shuffle all',lib.length+' songs','Shuffle','linear-gradient(135deg,#5b6cff,#a95cff)']);
   if(favs.length)S.push(['favmix','Favorites mix',favs.length+(favs.length>1?' songs':' song'),'Play','linear-gradient(135deg,#ff4d8d,#fa233b)']);
+  if(lib.some(s=>s.plays>1)){const t=topMix();S.push(['top','Most played',t[0].title,'Play top '+t.length,'linear-gradient(135deg,#f12711,#f5af19)'])}
   if(newest)S.push(['latest','Recently added',newest.title,'Play now','linear-gradient(135deg,#00b4d8,#0077b6)']);
   S.push(['search','Discover','Search any song online','Search','linear-gradient(135deg,#ff6b35,#f7c59f)']);
   S.push(['artists','Your artists','Browse by artist','Explore','linear-gradient(135deg,#11998e,#38ef7d)']);
@@ -641,6 +670,7 @@ function act(a){
   else if(a==='last')playList(lib,lib.findIndex(s=>s.id===lastId));
   else if(a==='latest')playList(lib,lib.length-1);
   else if(a==='shuf'){shuffle=true;$('#shuf').setAttribute('aria-pressed',true);playList(lib,Math.floor(Math.random()*lib.length))}
+  else if(a==='top')playList(topMix());
   else if(a==='favmix')playList(lib.filter(s=>s.fav));
   else if(a==='search')go('search');
   else if(a==='artists')go('artists');
@@ -799,6 +829,27 @@ function playEngine(s){
     ytState=-1;audio.src=s.url;audio.play().catch(()=>toast('Tap play to start the song.'));
   }
 }
+
+function seekBy(d){
+  const s=queue[idx];if(!s)return;
+  if(s.src==='yt'&&ytp)ytp.seekTo(Math.max(0,(ytp.getCurrentTime()||0)+d),true);
+  else audio.currentTime=Math.max(0,Math.min(audio.duration||0,audio.currentTime+d));
+}
+/* double-tap the artwork to like a song */
+$('#bArt').ondblclick=()=>{
+  const s=queue[idx];if(!s)return;
+  if(!s.fav)toggleFav(s.id);
+  const b=document.createElement('div');b.className='burst';b.innerHTML=I.heart;
+  $('#bArt').appendChild(b);setTimeout(()=>b.remove(),800);
+};
+/* remember volume, speed, shuffle and repeat */
+const ST=(()=>{try{return JSON.parse(localStorage.getItem('tb_set'))||{}}catch(e){return{}}})();
+const saveSet=()=>{try{localStorage.setItem('tb_set',JSON.stringify({vol:+$('#vol').value,spi,shuffle,repeat}))}catch(e){}};
+if(ST.vol!=null){$('#vol').value=ST.vol;audio.volume=ST.vol/100}
+if(ST.spi>0&&SP[ST.spi]){spi=ST.spi;audio.defaultPlaybackRate=audio.playbackRate=SP[spi];$('#spt').textContent='Speed '+SP[spi]+'×'}
+shuffle=!!ST.shuffle;repeat=ST.repeat||0;
+$('#shuf').setAttribute('aria-pressed',shuffle);$('#rep').setAttribute('aria-pressed',repeat>0);$('#rep').setAttribute('aria-label','Repeat: '+['off','all','one song'][repeat]);
+$('#vol').addEventListener('input',saveSet);['#spd','#shuf','#rep'].forEach(k=>$(k).addEventListener('click',saveSet));
 
 dbAll().then(rs=>{
   rs.sort((a,b)=>a.id-b.id).forEach(r=>{lib.push({...r,url:URL.createObjectURL(r.blob)});nid=Math.max(nid,r.id+1)});
