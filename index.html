@@ -205,6 +205,10 @@ body.has-mini .edge.bot{height:calc(env(safe-area-inset-bottom,0px) + 172px)}
 .edge::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--d),color-mix(in srgb,var(--bg) 62%,transparent),transparent)}
 .edge b{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2;text-align:center;font-size:17px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .4s var(--spring)}
 .edge b.on{opacity:1;transform:none}
+/* keep the dock the same width, whatever the title length */
+.dock{grid-template-columns:minmax(0,1fr)}
+.mini{min-width:0}
+.mini .meta{overflow:hidden}
 </style>
 </head>
 <body>
@@ -393,7 +397,7 @@ function rows(list,msg){
     ${cur&&cur.id===s.id?`<span class="eq${audio.paused?' p':''}"><i></i><i></i><i></i></span>`:''}<div class="d">${s.dur?fmt(s.dur):''}</div>
     <button class="heart" data-fav="${s.id}" aria-pressed="${s.fav}" aria-label="Favorite">${I.heart}</button></div>`).join('');
 }
-function render(){
+function render(keep){
   const n=nav,P=$('#page'),ti=tabOf[n.v];
   stretch(Math.max(0,ti));
   $('#tabs').style.setProperty('--i',Math.max(0,ti));
@@ -427,12 +431,12 @@ function render(){
   }else if(n.v==='search'){
     h+=`<div id="res"></div><div id="onl"></div>`;
   }
-  P.style.animation='none';P.offsetWidth;P.style.animation='';
+  const bl=$('#ban')?$('#ban').scrollLeft:0;if(!keep){P.style.animation='none';P.offsetWidth;P.style.animation=''}
   P.innerHTML=h;edgeSync();
   if(n.v==='lib'&&$('#add2'))$('#add2').onclick=pick;
   if(n.v==='lib'&&$('#scanFolder'))$('#scanFolder').onclick=pickFolder;
   if(n.v==='lib'&&$('#plus'))$('#plus').onclick=pick;
-  if(n.v==='lib'){initBanner();initHomeMusic();}
+  if(n.v==='lib'){initBanner();initHomeMusic();if(keep&&bl&&$('#ban'))$('#ban').scrollLeft=bl}
   if(n.v==='search'){
     qEl.value=query;
     qClear.classList.toggle('show',!!query);
@@ -442,7 +446,7 @@ function render(){
 }
 function refresh(){
   if(nav.v==='search'&&$('#res'))$('#res').innerHTML=rows(current(),query?'No songs match your search.':'Search your library.');
-  else render();
+  else render(true);
 }
 const go=(v,arg,fromPop=false)=>{
   const was=nav.v;nav={v,arg};render();scrollTo({top:0});
@@ -627,7 +631,7 @@ function initHomeMusic(){
  if(nav.v!=='lib'||!$('#homeFeatured'))return;
  homeTracks=lib.slice().sort((a,b)=>(b.id||0)-(a.id||0));
  paintHomeMusic();
- if(!homeTracks.length)loadRecentOnline();
+ if(!homeTracks.length&&!homeOnline.length)loadRecentOnline();
 }
 async function loadRecentOnline(){
  if(homeFallbackBusy||nav.v!=='lib')return;homeFallbackBusy=true;
