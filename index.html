@@ -1237,5 +1237,38 @@ function langMenu(){
   sheet('Song language',[['Hindi + Bhojpuri',()=>setLang('both')],['Hindi',()=>setLang('hindi')],['Bhojpuri',()=>setLang('bhojpuri')],['All songs',()=>setLang('off')],['Use my location',useLocation]]);
 }
 </script>
+<style>.tabs{grid-template-columns:repeat(4,1fr)!important}.ind{width:calc((100% - 8px)/4)!important}
+#aFind{display:flex;gap:8px;margin:0 16px 10px}#aFind input{flex:1;min-width:0;padding:12px 16px;border-radius:24px;border:1px solid #8886;background:transparent;color:inherit;font-size:16px}#aFind button,#aChips button{padding:10px 16px;border-radius:24px;border:0;background:#8883;color:inherit}#aChips{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px 12px}</style>
+<script>
+/* Artists tab: search any artist online */
+(()=>{
+let aq='',ares=[],msg='',run=0;
+const b=document.createElement('button');b.dataset.go='artists';b.setAttribute('aria-label','Artists');
+b.innerHTML='<svg viewBox="0 0 24 24" style="width:22px;height:22px" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7z"/></svg><span>Artists</span>';
+document.querySelector('#tabs').appendChild(b);tabOf.artists=tabOf.artist=3;
+function paint(){
+  const box=document.querySelector('#aBox');if(!box)return;
+  box.querySelector('#aList').innerHTML=msg?`<div class="empty">${esc(msg)}</div>`:ares.map((s,i)=>`<div class="row" data-ai="${i}" tabindex="0" role="button">${cover(s)}<div class="meta"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)}</div></div></div>`).join('');
+}
+async function find(name){
+  name=name.trim();if(name.length<2)return;aq=name;const my=++run;ares=[];msg='Searching…';
+  const inp=document.querySelector('#aFind input');if(inp){inp.value=name;inp.blur()}paint();
+  let r=await Promise.race([baseYT(name+' songs').catch(()=>[]),new Promise(o=>setTimeout(o,7000,[]))]);
+  if(!r.length){const n=name.toLowerCase();r=(await searchFull(name).catch(()=>[])).filter(x=>(x.artist+' '+x.title).toLowerCase().includes(n))}
+  if(my!==run)return;ares=r;msg=r.length?'':'No songs found. Check the spelling or your internet.';paint();
+}
+const prev=render;
+render=keep=>{
+  prev(keep);if(nav.v!=='artists')return;
+  const hd=document.querySelector('#page .hd');if(!hd)return;
+  hd.insertAdjacentHTML('afterend',`<div id="aBox"><form id="aFind"><input placeholder="Search any artist" value="${esc(aq)}" enterkeyhint="search"><button>Search</button></form><div id="aChips">${['Pawan Singh','Khesari Lal Yadav','Raushan Rohi','Shilpi Raj','Arijit Singh'].map(n=>`<button type="button">${n}</button>`).join('')}</div><div id="aList"></div></div>`);
+  const box=document.querySelector('#aBox');
+  box.querySelector('form').onsubmit=e=>{e.preventDefault();find(box.querySelector('input').value)};
+  box.querySelector('#aChips').onclick=e=>{if(e.target.tagName==='BUTTON')find(e.target.textContent)};
+  box.querySelector('#aList').onclick=e=>{const row=e.target.closest('[data-ai]');if(row)playList(ares,+row.dataset.ai)};
+  paint();
+};
+})();
+</script>
 </body>
 </html>
