@@ -807,11 +807,11 @@ async function searchYT(qr){
   if(location.protocol==='file:')return[];
   const e=encodeURIComponent(qr);
   if(YT_API_KEY){try{
-    const d=await fj('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&videoEmbeddable=true&videoSyndicated=true&maxResults=15&q='+e+'&key='+encodeURIComponent(YT_API_KEY),7000);
+    const d=await fj('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&regionCode=IN&videoCategoryId=10&videoEmbeddable=true&videoSyndicated=true&maxResults=15&q='+e+'&key='+encodeURIComponent(YT_API_KEY),7000);
     const tx=document.createElement('textarea'),cl=h=>{tx.innerHTML=h||'';return tx.value};
     return ne((d.items||[]).filter(v=>v.id&&v.id.videoId).map(v=>yt(v.id.videoId,cl(v.snippet.title),cl(v.snippet.channelTitle)||'YouTube')));
   }catch(x){}}
-  const inv=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://yewtu.be','https://invidious.tiekoetter.com'].map(b=>fj(b+'/api/v1/search?q='+e+'&type=video',5000).then(d=>ne((Array.isArray(d)?d:[]).filter(v=>v.type==='video'&&v.videoId&&v.lengthSeconds>0&&v.lengthSeconds<900).map(v=>yt(v.videoId,v.title,v.author||'YouTube')))));
+  const inv=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://yewtu.be','https://invidious.tiekoetter.com'].map(b=>fj(b+'/api/v1/search?q='+e+'&type=video&region=IN',5000).then(d=>ne((Array.isArray(d)?d:[]).filter(v=>v.type==='video'&&v.videoId&&v.lengthSeconds>0&&v.lengthSeconds<900).map(v=>yt(v.videoId,v.title,v.author||'YouTube')))));
   const pip=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.private.coffee'].map(b=>fj(b+'/search?q='+e+'&filter=music_songs',5000).then(d=>ne((d.items||[]).filter(v=>v.url&&v.url.indexOf('v=')>-1).map(v=>yt(v.url.split('v=')[1].split('&')[0],v.title,v.uploaderName||'YouTube')))));
   try{return await Promise.any(inv.concat(pip))}catch(x){return[]}
 }
@@ -1163,7 +1163,7 @@ const b=document.createElement('button');b.id='fxB';b.textContent='✨';b.setAtt
 const menuFx=()=>sheet('Cool features',[...[['Party','party dance'],['Chill','chill lofi'],['Focus','focus instrumental'],['Romantic','romantic hindi']].map(([n,q])=>['Mood: '+n,()=>mood(q)]),
   ['Visualizer: '+(viz?'on':'off'),()=>{viz=!viz;keep('viz',viz);if(viz)graph();draw();toast('Visualizer '+(viz?'on':'off'))}],
   ['Vinyl scratch: '+(scr?'on':'off'),()=>{scr=!scr;keep('scr',scr);A.style.touchAction=scr?'none':'pan-y';toast('Scratch '+(scr?'on':'off'))}],
-  ['Shake to skip: '+(shake?'on':'off'),toggleShake],['Make a lyrics card',card],['My weekly recap',recap],['Car mode',carMode],['Smart mix',smartMix],['Song of the day',daily]]);
+  ['Shake to skip: '+(shake?'on':'off'),toggleShake],['Make a lyrics card',card],['My weekly recap',recap],['Car mode',carMode],['Smart mix',smartMix],['Song of the day',daily],['Karaoke mode',karaoke],['Song language / location',langMenu]]);
 b.onclick=menuFx;
 const o=document.createElement('button');o.className='slp';o.textContent='✨ Cool features';o.onclick=menuFx;$('#sleep').parentNode.appendChild(o);
 if(viz)audio.addEventListener('play',()=>{graph();draw()},{once:true});
@@ -1193,6 +1193,49 @@ function daily(){
   A.addEventListener('pointerdown',e=>{x=A.style.touchAction==='none'?null:e.clientX;y=e.clientY});
   A.addEventListener('pointerup',e=>{if(x===null)return;const dx=e.clientX-x;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(e.clientY-y)*1.5)step(dx<0?1:-1);x=null});
 })();
+</script>
+<style>.qs.kar{text-align:center}.qs.kar .ly{font-size:30px;font-weight:700;line-height:1.35;opacity:.35;transition:opacity .25s,scale .25s;cursor:pointer}.qs.kar .ly.on{opacity:1;scale:1.08}.qs.kar .qh{position:sticky;top:0}</style>
+<script>
+/* karaoke: large synced lyrics, tap a line to jump there */
+function karaoke(){
+  if(!queue[idx])return toast('Play a song first');
+  openFull(true);ly.classList.add('kar');lyrics();
+}
+ly.addEventListener('click',e=>{
+  if(e.target.closest('.qh button'))return ly.classList.remove('kar');
+  const p=e.target.closest('.ly');if(!p||!ly.classList.contains('kar'))return;
+  const l=lines[[...ly.querySelectorAll('.ly')].indexOf(p)];if(l&&l.t!==undefined)seekBy(l.t-now());
+});
+</script>
+<script>
+/* India first: Hindi / Bhojpuri search, optional location */
+let lang='both';try{lang=localStorage.getItem('fx_lang')||'both'}catch(e){}
+const baseYT=searchYT;
+searchYT=async q=>{
+  if(lang==='off'||/hindi|bhojpuri|english|punjabi|tamil|telugu|bengali/i.test(q))return baseYT(q);
+  if(lang!=='both')return baseYT(q+' '+lang);
+  const [a,b]=await Promise.all(['hindi','bhojpuri'].map(l=>baseYT(q+' '+l).catch(()=>[])));
+  const have=new Set(),out=[];
+  for(let i=0;i<Math.max(a.length,b.length);i++)for(const x of [a[i],b[i]])if(x&&!have.has(x.vid)){have.add(x.vid);out.push(x)}
+  return out;
+};
+function setLang(l){
+  lang=l;try{localStorage.setItem('fx_lang',l)}catch(e){}
+  seen.clear();toast('Song language: '+(l==='both'?'Hindi + Bhojpuri':l==='off'?'All':l));
+  if(query)onlineSearch(query);
+}
+function useLocation(){
+  if(!navigator.geolocation)return toast('Location is not available');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const {latitude:a,longitude:o}=p.coords;
+    /* rough boxes, the position stays on the device */
+    if(a<6||a>36||o<68||o>98)return setLang('off');
+    setLang(a>22&&a<27.6&&o>82&&o<88.4?'both':'hindi');
+  },()=>toast('Location not allowed. Choose a language instead.'),{timeout:10000});
+}
+function langMenu(){
+  sheet('Song language',[['Hindi + Bhojpuri',()=>setLang('both')],['Hindi',()=>setLang('hindi')],['Bhojpuri',()=>setLang('bhojpuri')],['All songs',()=>setLang('off')],['Use my location',useLocation]]);
+}
 </script>
 </body>
 </html>
