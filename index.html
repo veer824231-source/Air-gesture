@@ -1270,5 +1270,32 @@ render=keep=>{
 };
 })();
 </script>
+<script>
+/* long press a song to open its options */
+(()=>{
+  const SEL='.row[data-id],.tile[data-id],#onl [data-oid],#ql [data-q]';
+  let t=0,x=0,y=0,held=false;
+  const cancel=()=>clearTimeout(t);
+  const songOf=el=>el.dataset.oid!==undefined?online[el.dataset.oid]:el.dataset.q!==undefined?queue[el.dataset.q]:find(el.dataset.id);
+  addEventListener('pointerdown',e=>{
+    held=false;cancel();
+    const el=e.target.closest(SEL);
+    if(!el||e.button||!e.isPrimary||e.target.closest('button'))return;
+    x=e.clientX;y=e.clientY;
+    t=setTimeout(()=>{
+      const s=songOf(el);if(!s)return;
+      held=true;navigator.vibrate?.(15);menu(s);
+    },500);
+  },true);
+  addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)cancel()},true);
+  ['pointerup','pointercancel','scroll'].forEach(n=>addEventListener(n,cancel,true));
+  addEventListener('keydown',()=>held=false,true);
+  /* stop the release from also playing the song */
+  addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+  addEventListener('contextmenu',e=>{if(e.target.closest(SEL))e.preventDefault()},true);
+})();
+</script>
+<style>.row,.tile,.qi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sheet .box{max-height:80vh;overflow:auto}</style>
 </body>
 </html>
