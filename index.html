@@ -253,8 +253,8 @@ body.has-mini .edge.bot{height:calc(env(safe-area-inset-bottom,0px) + 172px)}
 #join h2{font-size:34px;margin-bottom:8px}#join p{margin:0 0 12px;color:#6b665e}
 #join fieldset{display:none;border:0;padding:0;margin:0;min-width:0}#join fieldset.on{display:block;animation:tkIn .4s ease-out}
 #join input[type=text],#join input[type=email],#join input[type=password]{width:100%;box-sizing:border-box;border:0;border-bottom:3px solid #16130f;border-radius:0;background:none;color:#16130f;font-size:22px;padding:10px 0;outline:0}#join input:focus{border-color:#e0102f!important}
-#join .g{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#join .g label{cursor:pointer}#join .g input{position:absolute;opacity:0}#join .g span{display:block;padding:9px 15px;border:2px solid #16130f;border-radius:10px;font-weight:700}#join .g input:checked+span{background:#16130f;color:#ffd60a}#join .g input:focus-visible+span{outline:3px solid #e0102f}
-#join button{cursor:pointer}#join .go{width:100%;margin-top:20px;padding:16px;border-radius:12px;background:#16130f;color:#ffd60a;font-weight:800;font-size:17px}
+#join .g{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#join .g label{cursor:default}#join .g input{position:absolute;opacity:0}#join .g span{display:block;padding:9px 15px;border:2px solid #16130f;border-radius:10px;font-weight:700}#join .g input:checked+span{background:#16130f;color:#ffd60a}#join .g input:focus-visible+span{outline:3px solid #e0102f}
+#join button{cursor:default}#join .go{width:100%;margin-top:20px;padding:16px;border-radius:12px;background:#16130f;color:#ffd60a;font-weight:800;font-size:17px}
 #join .sk{color:#6b665e;padding:12px 0}#join .row{display:flex;justify-content:space-between}#join .skip{margin-left:auto}
 #join .er{color:#c0001f;min-height:20px;margin-top:8px;font-size:14px}
 #join form.sh{animation:tkShake .4s}
@@ -301,7 +301,7 @@ q('.bk').onclick=()=>show(n-1);
 q('.eye').onclick=()=>{const p=q('#jp'),s=p.type=='password';p.type=s?'text':'password';q('.eye').textContent=s?'Hide password':'Show password'};
 q('.skip').onclick=()=>{save();J.remove()}})()</script>
 <style>
-.acb{flex:none;width:42px;height:42px;border-radius:50%;margin-left:10px;cursor:pointer;display:grid;place-items:center;font-size:21px;border:3px solid transparent;background:var(--pfp,linear-gradient(#f2f2f5,#f2f2f5)) center/cover padding-box,conic-gradient(from var(--spin),#fa233b,#a40fd1,#00b4d8,#ff9f0a,#fa233b) border-box;animation:acSpin 3s linear infinite}
+.acb{flex:none;width:42px;height:42px;border-radius:50%;margin-left:10px;cursor:default;display:grid;place-items:center;font-size:21px;border:3px solid transparent;background:var(--pfp,linear-gradient(#f2f2f5,#f2f2f5)) center/cover padding-box,conic-gradient(from var(--spin),#fa233b,#a40fd1,#00b4d8,#ff9f0a,#fa233b) border-box;animation:acSpin 3s linear infinite}
 .acb::after{content:var(--face,"👤")}
 @property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes acSpin{to{--spin:360deg}}
@@ -313,7 +313,7 @@ q('.skip').onclick=()=>{save();J.remove()}})()</script>
 #acct.pop .acb{animation:acSpin 3s linear infinite,acPop .6s}
 @keyframes acPop{40%{scale:1.22;rotate:-8deg}70%{scale:.94;rotate:5deg}}
 #acct input[type=text]{width:100%;box-sizing:border-box;margin:18px 0 6px;border:0;background:none;text-align:center;font-size:26px;font-weight:800;color:#1c1c1e;outline-color:#fa233b}
-#acct .b{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border-radius:16px;background:#f2f2f5;font-weight:700;cursor:pointer}
+#acct .b{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border-radius:16px;background:#f2f2f5;font-weight:700;cursor:default}
 #acct label.b{background:#fa233b;color:#fff}#acct p{min-height:18px;margin:8px 0 0;font-size:14px;color:#6e6e73}
 #splash .st::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:conic-gradient(#fa233b,#ff9f0a,#00e5ff,#a40fd1,#fa233b);filter:blur(16px);animation:dkHalo 1s .5s both,dkTurn 1.5s linear infinite}
 #splash .st::after{content:"♫";position:absolute;left:86px;top:80px;font-size:36px;color:#a40fd1;animation:dkOrbit 2s linear infinite,dkHalo .5s 1.8s both}
@@ -1329,7 +1329,7 @@ function daily(){
   A.addEventListener('pointerup',e=>{if(x===null)return;const dx=e.clientX-x;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(e.clientY-y)*1.5)step(dx<0?1:-1);x=null});
 })();
 </script>
-<style>.qs.kar{text-align:center}.qs.kar .ly{font-size:30px;font-weight:700;line-height:1.35;opacity:.35;transition:opacity .25s,scale .25s;cursor:pointer}.qs.kar .ly.on{opacity:1;scale:1.08}.qs.kar .qh{position:sticky;top:0}</style>
+<style>.qs.kar{text-align:center}.qs.kar .ly{font-size:30px;font-weight:700;line-height:1.35;opacity:.35;transition:opacity .25s,scale .25s;cursor:default}.qs.kar .ly.on{opacity:1;scale:1.08}.qs.kar .qh{position:sticky;top:0}</style>
 <script>
 /* karaoke: large synced lyrics, tap a line to jump there */
 function karaoke(){
@@ -1413,5 +1413,36 @@ render=keep=>{
 .hd h1{transition:opacity .25s}
 body:has(.edge.top.on) .hd:has(.back) h1{opacity:0}
 </style>
+<style>
+a,button,label,select,summary,input[type=range],[role=button]{cursor:default!important}
+.tabs{touch-action:none;user-select:none;-webkit-user-select:none}
+.tabs.drag .ind{transition:none!important;opacity:1}
+</style>
+<script>(()=>{const T=document.getElementById('tabs'),I=T.querySelector('.ind');let x0=null,drag=false,block=false,pos=0;
+const B=()=>[...T.querySelectorAll('button')],W=()=>(T.clientWidth-8)/B().length;
+T.addEventListener('pointerdown',e=>{x0=e.clientX;drag=false;block=false});
+addEventListener('pointermove',e=>{if(x0===null)return;if(!drag&&Math.abs(e.clientX-x0)<8)return;drag=true;T.classList.add('drag');const w=W();pos=Math.max(0,Math.min(e.clientX-T.getBoundingClientRect().left-4-w/2,w*(B().length-1)));I.style.transform=`translateX(${pos}px)`});
+const end=e=>{if(x0===null)return;x0=null;if(!drag)return;const b=B()[Math.round(pos/W())];T.classList.remove('drag');I.style.transform='';if(e.type==='pointerup'){b.click();block=true;setTimeout(()=>block=false,60)}};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+T.addEventListener('click',e=>{if(block&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true)})()</script>
+<style>
+.ind{background:linear-gradient(160deg,#ffffffd9,#ffffff26 45%,#fa233b1f)!important;backdrop-filter:blur(8px) saturate(220%);-webkit-backdrop-filter:blur(8px) saturate(220%);border:1px solid #fff;box-shadow:inset 0 2px 2px #fff,inset 0 -6px 10px #fa233b1a,inset 0 0 0 1px #00000012,0 5px 16px #0000002b!important}
+</style>
+<script>(()=>{const after=document.getElementById('uq');if(!after)return;const btn=document.createElement('button');btn.className='slp';btn.textContent='📤 Share card';after.after(btn);
+const load=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+btn.onclick=async()=>{const s=queue[idx];if(!s)return;btn.disabled=true;try{
+const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1080;c.height=1920;const h=hue(s.title);
+const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,`hsl(${h} 75% 55%)`);g.addColorStop(1,`hsl(${(h+70)%360} 70% 22%)`);x.fillStyle=g;x.fillRect(0,0,1080,1920);
+x.fillStyle='#fff';x.beginPath();x.roundRect(90,240,900,1420,60);x.fill();
+const im=await load(s.art);x.save();x.beginPath();x.roundRect(150,300,780,780,40);x.clip();
+if(im){const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,150,300,780,780)}else{x.fillStyle=g;x.fillRect(150,300,780,780);x.fillStyle='#fff';x.textAlign='center';x.font='300px sans-serif';x.fillText('♫',540,790)}x.restore();
+const line=(t,y,f,col)=>{x.font=f;x.fillStyle=col;x.textAlign='center';t=String(t||'');if(x.measureText(t).width>780){const a=[...t];while(a.length&&x.measureText(a.join('')+'…').width>780)a.pop();t=a.join('')+'…'}x.fillText(t,540,y)};
+line('Ye gaana sun raha hoon 🎧',1185,'600 46px sans-serif','#fa233b');line(s.title,1290,'800 66px sans-serif','#1c1c1e');line(s.artist,1365,'44px sans-serif','#6e6e73');
+for(let i=0;i<39;i++){const v=30+Math.abs(Math.sin(i*1.7+h))*110;x.fillStyle=`hsl(${h+i*2} 75% 50%)`;x.beginPath();x.roundRect(160+i*20,1490-v/2,10,v,5);x.fill()}
+line('Tunebox',1615,'800 44px sans-serif','#1c1c1e');
+const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],'tunebox-song.png',{type:'image/png'});
+if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Image saved. Attach it in WhatsApp.')
+}catch(e){toast('Could not make the card. Try again.')}finally{btn.disabled=false}}})()</script>
 </body>
 </html>
