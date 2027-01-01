@@ -1,12 +1,12 @@
 {
-  "name": "Demax",
-  "short_name": "Demax",
+  "name": "Apple Music",
+  "short_name": "Apple Music",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
-  "background_color": "#F3F4FA",
-  "theme_color": "#F3F4FA",
-  "description": "Your Personal Ai Voice Assistant",
+  "display": "fullscreen",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Apple Music is Apple's ad-free music streaming service with over 100 million songs",
   "icons": [
     {
       "src": "/icon-192.png",
