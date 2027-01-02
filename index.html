@@ -821,17 +821,22 @@ function pulseNavRubber(sx=1.08,sy=.92){
 }
 function stretch(i){
   const ind=document.querySelector('#tabs .ind');
-  if(!ind||i===prevTab)return;
-  const dir=i>prevTab?1:-1;
+  const from=window.dragFrom??prevTab;window.dragFrom=null;
+  if(!ind||i===prevTab&&from===prevTab)return;
   prevTab=i;
-  pulseNavRubber(1.07,.93);
-  if(ind.animate){
-    ind.animate([
-      {transform:`translateX(${i*100}%) scaleX(1) scaleY(1)`},
-      {transform:`translateX(${(i-dir*.18)*100}%) scaleX(1.34) scaleY(.76)`,offset:.45},
-      {transform:`translateX(${i*100}%) scaleX(1) scaleY(1)`}
-    ],{duration:520,easing:'cubic-bezier(.34,1.45,.5,1)'});
-  }
+  pulseNavRubber(1.04,.96);
+  if(!ind.animate)return;
+  ind.getAnimations().forEach(a=>{if(a.id==='fly')a.cancel()});
+  ind.classList.add('fly');
+  const mid=(from+i)/2,at=(x,y,sx,sy)=>`translateX(${x*100}%) translateY(${y}px) scaleX(${sx}) scaleY(${sy})`;
+  const an=ind.animate([
+    {transform:at(from,0,1,1)},
+    {transform:at(from,-5,1.08,1.18),offset:.2},
+    {transform:at(mid,-9,1.3,1.08),offset:.5},
+    {transform:at(i,-4,1.08,1.16),offset:.78},
+    {transform:at(i,0,1,1)}
+  ],{duration:650,easing:'ease-in-out',id:'fly'});
+  an.onfinish=()=>ind.classList.remove('fly');
 }
 function bridge(){
   const n=$('#neck');if(!n||!n.animate)return;
@@ -1310,7 +1315,7 @@ render=keep=>{
     const raw=e.clientX-T.getBoundingClientRect().left-4-w/2;
     pos=Math.max(0,Math.min(raw,maxPos));
     const over=raw<0?raw:raw>maxPos?raw-maxPos:0;
-    const stretchX=1+Math.min(Math.abs(dx)/180,.35)+Math.min(Math.abs(over)/120,.18);
+    const stretchX=1+Math.min(Math.abs(dx)/260,.2)+Math.min(Math.abs(over)/160,.1);
     const stretchY=Math.max(.74,1-(stretchX-1)*.55);
     T.style.setProperty('--nav-sx',(1+Math.min(Math.abs(over)/260,.08)).toFixed(3));
     T.style.setProperty('--nav-sy',Math.max(.92,1-Math.min(Math.abs(over)/420,.06)).toFixed(3));
@@ -1321,7 +1326,7 @@ render=keep=>{
     if(x0===null)return;x0=null;
     T.classList.remove('rubber');
     if(!drag)return;
-    const b=B()[Math.round(pos/W())];
+    const b=B()[Math.round(pos/W())];if(e.type==='pointerup')window.dragFrom=pos/W();
     T.classList.remove('drag');ind.style.transform='';
     pulseNavRubber(1.06,.94);
     if(e.type==='pointerup'){b.click();block=true;setTimeout(()=>block=false,60)}
@@ -1361,10 +1366,107 @@ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=
 <script>
   if (window.chrome) document.documentElement.classList.add('dock-lens');
 </script>
-  <script>
-window.onload = () => {
-  document.documentElement.requestFullscreen?.().catch(() => {});
-};
+<!-- Liquid glass navbar -->
+<style>
+.dock .tabrow{gap:12px;align-items:center}
+.dock .tabs{height:66px;padding:4px}
+.dock .sbtn{width:66px;height:66px;color:var(--ac)}
+.dock .tabs,.dock .sbtn,.dock .mini,.dock .neck{
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34) 50%,rgba(255,255,255,.52));
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 1.5px 1.5px 1px #fff,inset -1.5px -1.5px 1px rgba(255,255,255,.8),inset 0 0 14px rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.16)}
+.tabs button{align-content:center;gap:3px;padding:0;color:#000;font-size:12px}
+.tabs button[aria-current="true"]{color:var(--ac)}
+.tabs button svg{width:28px!important;height:28px!important}
+.sbtn svg{width:32px;height:32px}
+.tabs .ind{background:rgba(120,120,128,.13);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 2px #fff}
+html.dock-lens .tabs .ind{backdrop-filter:saturate(180%);-webkit-backdrop-filter:saturate(180%)}
+.tabs.drag .ind{background:rgba(255,255,255,.18);box-shadow:inset 0 2px 3px #fff,inset 0 -3px 8px rgba(0,0,0,.1),0 4px 14px rgba(0,0,0,.18)}
+.dock .tabs .ind{background:rgba(120,120,128,.2);transition:transform .55s var(--spring),scale .45s var(--spring),background .3s,opacity .3s}
+.dock .tabs.drag .ind{transition:scale .35s var(--spring),background .2s;scale:1.04 1.14;z-index:2;pointer-events:none;background:rgba(255,255,255,.08);border-color:#fff;box-shadow:inset 0 0 10px #fff,inset 0 -3px 9px rgba(250,35,59,.18),0 0 0 .5px rgba(0,0,0,.12),0 8px 22px rgba(0,0,0,.22)}
+.dock .tabs:active .ind{scale:1.03 1.08}
+.dock .tabs .ind.fly{z-index:2;pointer-events:none;background:rgba(255,255,255,.1);border-color:#fff;box-shadow:inset 0 0 10px #fff,inset 0 -3px 9px rgba(250,35,59,.18),0 0 0 .5px rgba(0,0,0,.12),0 10px 22px rgba(0,0,0,.22)}
+</style>
+<script>
+(()=>{
+const S=p=>`<svg viewBox="0 0 24 24" fill="currentColor">${p}</svg>`;
+const set=(k,ic,l)=>{const b=document.querySelector(`#tabs [data-go="${k}"]`);if(b)b.innerHTML=S(ic)+`<span>${l}</span>`};
+set('lib','<rect x="3" y="3" width="4" height="18" rx="1.2"/><rect x="9" y="3" width="4" height="18" rx="1.2"/><path d="M14.5 4.2l3.6-1 4 16.6-3.7 1z"/>','Library');
+set('songs','<path d="M9 5l12-3v14.500a3.500 3 0 1 1-2.500-2.900V7.200L11.500 9v10a3.500 3 0 1 1-2.500-2.900z"/>','Songs');
+set('favs','<path d="M12 21S2.500 15.300 2.500 8.800C2.500 5.600 4.900 3.500 7.600 3.500c1.900 0 3.500 1 4.400 2.600.9-1.600 2.500-2.600 4.400-2.600 2.700 0 5.100 2.100 5.100 5.300C21.500 15.300 12 21 12 21z"/>','Favorites');
+set('artists','<circle cx="12" cy="7.500" r="4.800"/><path d="M3.500 21.500c0-4.800 3.800-7.700 8.500-7.700s8.500 2.900 8.500 7.700z"/>','Artists');
+document.getElementById('sb').innerHTML=S('<rect x="7" y="1" width="10" height="1.800" rx=".9"/><rect x="5.500" y="4" width="13" height="1.800" rx=".9"/><rect x="3" y="7" width="18" height="16" rx="3.500"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11.300" cy="14.300" r="3.400"/><path d="M14 17l2.800 2.800"/></g>');
+
+/* Distortion: kinaron par light mudti hai, beech saaf rehta hai (Chrome/Edge) */
+if(!window.chrome)return;
+const NS='http://www.w3.org/2000/svg';
+const root=document.createElementNS(NS,'svg');
+root.setAttribute('width','0');root.setAttribute('height','0');root.style.position='absolute';
+document.body.appendChild(root);
+function map(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d'),img=x.createImageData(w,h),r=h/2,bez=Math.min(22,r);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const cx=Math.max(r,Math.min(w-r,i+.5)),vx=i+.5-cx,vy=j+.5-r,len=Math.hypot(vx,vy)||1;
+    const s=Math.pow(Math.max(0,Math.min(1,1-(r-len)/bez)),2),p=(j*w+i)*4;
+    img.data[p]=128-vx/len*s*127;img.data[p+1]=128-vy/len*s*127;img.data[p+2]=128;img.data[p+3]=255;
+  }
+  x.putImageData(img,0,0);return c.toDataURL();
+}
+['#tabs','#sb','#mini','#tabs .ind'].forEach((q,n)=>{
+  const el=document.querySelector(q);if(!el)return;
+  new ResizeObserver(()=>{
+    const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+    let f=root.querySelector('#lg'+n);
+    if(!f){f=document.createElementNS(NS,'filter');f.id='lg'+n;root.appendChild(f)}
+    f.setAttribute('color-interpolation-filters','sRGB');
+    f.innerHTML=`<feImage href="${map(w,h)}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/>`;
+    el.style.setProperty('backdrop-filter',`url(#lg${n}) blur(${n===3?0:2.5}px) saturate(190%)`,'important');
+  }).observe(el);
+});
+})();
+</script>
+<style>
+.dock .tabrow{justify-content:space-between}
+.dock .tabs{flex:0 0 calc(100% - 78px);transition:flex-basis .45s var(--ios),transform .45s var(--spring)}
+.search-bar.show{display:flex;gap:10px;align-items:center;animation:none}
+.search-bar .search-wrap{flex:1;height:56px}
+#sHome{flex:0 0 56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ac);background:rgba(255,255,255,.7);border:1px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 10px 28px rgba(0,0,0,.16);backdrop-filter:blur(4px) saturate(200%);-webkit-backdrop-filter:blur(4px) saturate(200%)}
+.mini.show{animation:none}
+</style>
+<script>
+(()=>{
+const dock=document.querySelector('.dock'),tabs=document.getElementById('tabs'),bar=document.getElementById('searchBar'),mini=document.getElementById('mini');
+const ease='cubic-bezier(.32,.72,0,1)',spring='cubic-bezier(.34,1.45,.5,1)';
+
+/* 2. Search morph */
+const home=document.createElement('button');
+home.id='sHome';home.type='button';home.setAttribute('aria-label','Close search');
+home.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.500v9h-5v-6h-3v6h-5v-9H3z"/></svg>';
+home.onclick=()=>go('lib');
+bar.prepend(home);
+let was=bar.classList.contains('show');
+new MutationObserver(()=>{
+  const on=bar.classList.contains('show');if(on===was)return;was=on;
+  if(!on||!bar.animate)return;
+  bar.querySelector('.search-wrap').animate([{clipPath:'inset(0 0 0 calc(100% - 66px) round 999px)'},{clipPath:'inset(0 0 0 0 round 999px)'}],{duration:480,easing:ease});
+  home.animate([{transform:'scaleX(3.4)',transformOrigin:'left'},{transform:'none',transformOrigin:'left'}],{duration:480,easing:ease});
+}).observe(bar,{attributes:true,attributeFilter:['class']});
+
+/* 3. Mini player boond ki tarah nikle */
+let shown=mini.classList.contains('show');
+new MutationObserver(()=>{
+  const on=mini.classList.contains('show');if(on===shown)return;shown=on;
+  if(!on||!mini.animate)return;
+  mini.animate([
+    {transform:'translateY(74px) scale(.22,.7)',opacity:.3},
+    {transform:'translateY(30px) scale(.4,1.25)',opacity:1,offset:.35},
+    {transform:'translateY(-7px) scale(1.04,.93)',offset:.72},
+    {transform:'none'}
+  ],{duration:700,easing:spring});
+  if(typeof bridge==='function')bridge();
+}).observe(mini,{attributes:true,attributeFilter:['class']});
+})();
 </script>
 </body>
 </html>
